@@ -26,6 +26,19 @@
 .strike summary { font-size: 13px; cursor: pointer; padding: 5px 0; }
 .strikeTarget summary { text-decoration: underline dotted; text-underline-offset: 3px; }
 .strikeTarget input, .strikeTarget select { display: block; width: 100%; min-width: 0; margin: 5px 0; }
+.strikeMatches {
+  position: relative;
+  max-height: 168px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #b9cdc8;
+  border-radius: 6px;
+  background: white;
+}
+.strikeMatches [role="option"] { padding: 8px; cursor: pointer; font-size: 13px; }
+.strikeMatches [aria-selected="true"] { font-weight: 700; background: #dceee9; }
+.strikeMatches [role="option"]:hover { background: #e6f3f0; }
+.strikeMatches [role="option"].highlight { background: #205e62; color: white; }
 .strikeValues { margin: 4px 0; font-variant-numeric: tabular-nums; }
 .strikeValues div { padding: 5px 0; border-top: 1px solid #d7e4df; }
 .strikeValues dt { color: #435a5c; font-size: 13px; }

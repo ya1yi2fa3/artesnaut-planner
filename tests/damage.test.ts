@@ -1,4 +1,5 @@
 import test from "node:test";
+import { targetSearch } from "../frontend/src/lib/targets.ts";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { strike, reactions, summon } from "../frontend/src/calc/damage.ts";
@@ -18,6 +19,18 @@ for (const {version,payload} of catalogs) {
   const catalog = JSON.parse(String(payload)) as Catalog;
   const team = {members:[{...catalog.menu.defaults.member, level:110}]};
   const base = panels(catalog, team)[0];
+  test(version + " selects exact and unique strike targets while typing", () => {
+    const rows = [{id:0,name:"ゴブリン"},{id:1,name:"ゴブリン王"}];
+    assert.equal(targetSearch(rows, "ゴブリン").selected?.id, 0);
+    assert.equal(targetSearch(rows, "王").selected?.id, 1);
+    for (const q of ["", "ゴブ", "xxx"]) assert.equal(targetSearch(rows, q).selected, undefined);
+    assert.equal(targetSearch(rows.slice(0, 1), " ").selected, undefined);
+    assert.equal(targetSearch([...rows, {id:2,name:"ゴブリン"}], "ゴブリン").selected, undefined);
+    assert.deepEqual(targetSearch(rows, "ゴブ").matches, rows);
+    assert.equal(targetSearch(catalog.enemies, "0").selected?.id, 0);
+    assert.equal(targetSearch(catalog.enemies, " 4 ").selected?.name, "クラブ");
+    assert.equal(targetSearch(catalog.enemies, "492").selected?.name, "チーズボム");
+  });
   const goblin = catalog.enemies.find(e => e.name === "ゴブリン")!;
   const req: Scenario = {team,member_index:0,skill_id:0,monster:goblin.id,difficulty:"通常"};
   const hit = (p: Panel, options: Partial<Scenario> = {}, c = catalog) => {

@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { againDisplay, type AgainEstimate, type SheetHit } from "../lib/strike.ts";
-import { matchingMonsters, type TargetOptions } from "../lib/targets.ts";
+import { targetSearch, type TargetOptions } from "../lib/targets.ts";
 import { postJson, requestJson, type FetchLike, type HttpResult } from "../lib/http.ts";
 import { criticalPercent, damageRange, hitDisplay, matchesStrike, multiHitDisplay, poisonRows, strikeRequest, type Poison, type StrikeResult, type StrikeTarget } from "../lib/strike.ts";
 import type { SummonSelection } from "../lib/summon.ts";
@@ -152,11 +152,79 @@ function CompactEstimate({ result, basic }: { result: StrikeResult; basic?: () =
   </>;
 }
 
+function TargetSearch({ monsters, target, setTarget }: Pick<TargetOptions, "monsters"> & Pick<StrikeSettings, "target" | "setTarget">) {
+  const listId = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState<string | null>(null);
+  const [cursor, setCursor] = useState(-1);
+  const current = monsters.find(m => m.id === target.monster);
+  const { matches, selected } = targetSearch(monsters, query ?? "");
+  const active = cursor >= 0 ? cursor : selected ? matches.indexOf(selected) : -1;
+  const open = query !== null && matches.length > 0;
+
+  useLayoutEffect(() => {
+    const box = list.current;
+    if (!box) return;
+    const row = box.children[active] as HTMLElement | undefined;
+    if (!row) box.scrollTop = 0;
+    else if (row.offsetTop < box.scrollTop) box.scrollTop = row.offsetTop;
+    else if (row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight)
+      box.scrollTop = row.offsetTop + row.offsetHeight - box.clientHeight;
+  }, [active, query]);
+
+  function select(id: number) {
+    if (target.monster !== id) setTarget({ ...target, monster: id });
+  }
+  function search(value: string, composing: boolean) {
+    setQuery(value);
+    setCursor(-1);
+    if (composing) return;
+    const result = targetSearch(monsters, value).selected;
+    if (result) select(result.id);
+  }
+  function choose(id: number) {
+    select(id);
+    input.current?.blur();
+  }
+
+  return <>
+    <input ref={input} role="combobox" aria-label="試算相手を検索" data-testid="strike-monster"
+      autoComplete="off" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listId : undefined}
+      aria-activedescendant={open && active >= 0 ? listId + "-" + active : undefined}
+      placeholder="敵の名前・ID で検索" value={query ?? (current ? `${current.name} · #${current.id}` : "")}
+      onFocus={() => setQuery("")} onBlur={() => { setQuery(null); setCursor(-1); }}
+      onChange={e => search(e.target.value, (e.nativeEvent as InputEvent).isComposing)}
+      onCompositionEnd={e => { if (e.currentTarget === document.activeElement) search(e.currentTarget.value, false); }}
+      onKeyDown={e => {
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.currentTarget.blur();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          if (matches[active]) choose(matches[active].id);
+        } else if (matches.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          e.preventDefault();
+          setCursor(e.key === "ArrowDown" ? (active + 1) % matches.length : active <= 0 ? matches.length - 1 : active - 1);
+        }
+      }} />
+    {open && <div ref={list} id={listId} role="listbox" aria-label="試算相手" className="strikeMatches"
+      onMouseDown={e => e.preventDefault()}>
+      {matches.map((m, i) => <div key={m.id} id={listId + "-" + i} role="option"
+        className={i === active ? "highlight" : undefined} aria-selected={m.id === target.monster}
+        onClick={() => choose(m.id)}>
+        {m.id === target.monster && "✓ "}{m.name} · #{m.id}
+      </div>)}
+    </div>}
+    {query !== null && !matches.length && <p role="status">該当する敵がいません。</p>}
+  </>;
+}
+
 export function StrikePreview({ compact, team, summon, memberIndex, skillId, skillName, triggerId, version, target, setTarget, fetchFn, basic, onSheetHit }:
   StrikeSettings & { skillId?: number; skillName: string; triggerId?: number; basic?: () => void }) {
   const [catalog, setCatalog] = useState<HttpResult<TargetOptions> | null>(null);
   const [retry, setRetry] = useState(0);
-  const [query, setQuery] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [answer, setAnswer] = useState<{ request: ReturnType<typeof strikeRequest>; response: HttpResult<StrikeResult> } | null>(null);
   useEffect(() => {
@@ -187,7 +255,6 @@ export function StrikePreview({ compact, team, summon, memberIndex, skillId, ski
     onSheetHit({ skill: skillName, enemy: `${enemy?.name} · ${target.difficulty}`, hit: response.data });
     return () => onSheetHit(null);
   }, [onSheetHit, response, skillId, triggerId, skillName, enemy, target.difficulty]);
-  const matches = matchingMonsters(options?.monsters ?? [], query);
   return (
     <section className="strike" data-testid="strike-preview">
       <h4>スキルの効果 <span>推定</span></h4>
@@ -198,14 +265,7 @@ export function StrikePreview({ compact, team, summon, memberIndex, skillId, ski
       ) : <>
         <details className="strikeTarget">
           <summary data-testid="strike-target">対 {enemy?.name ?? "未選択"} · {target.difficulty}</summary>
-          <input aria-label="試算相手を検索" placeholder="敵の名前・ID で検索" value={query} onChange={e => setQuery(e.target.value)} />
-          <select aria-label="試算相手" data-testid="strike-monster" value={target.monster}
-            onChange={e => { setTarget({ ...target, monster: Number(e.target.value) }); setQuery(""); }}>
-            {!matches.some(m => m.id === target.monster) &&
-              <option disabled value={target.monster}>{enemy?.name ?? "未選択"}（現在）</option>}
-            {matches.map(m => <option key={m.id} value={m.id}>{m.name} · #{m.id}</option>)}
-          </select>
-          {!matches.length && <p>該当する敵がいません。</p>}
+          <TargetSearch monsters={options.monsters} target={target} setTarget={setTarget} />
           <select aria-label="試算の難易度" data-testid="strike-difficulty" value={target.difficulty}
             onChange={e => setTarget({ ...target, difficulty: e.target.value })}>
             {options.difficulties.map(d => <option key={d}>{d}</option>)}
