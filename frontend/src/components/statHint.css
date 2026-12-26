@@ -1,0 +1,42 @@
+.statHint {
+  position: fixed;
+  z-index: 1200;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  width: min(390px, 100% - 16px);
+  overflow: hidden;
+  border: 1px solid #32836d;
+  border-radius: 4px;
+  background: #fff;
+  color: #203235;
+  box-shadow: 0 6px 24px #143d3626;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.statHint[data-pinned=true] { pointer-events: auto; outline: 1px solid #32836d; }
+.statHint header, .statHint footer, .statHint dl div {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+}
+.statHint header { min-height: 32px; background: #edf6f1; font-size: 14px; color: #155644; }
+.statHint header strong, .statHint dd { margin-left: auto; text-align: right; font-weight: 650; }
+.statHint :is(header,footer) button { min-height: 23px; padding: 0 5px; font-size: 12px; }
+.statHint .hintBody { overflow: hidden; overscroll-behavior: contain; }
+.statHint[data-pinned=true] .hintBody { overflow: auto; }
+.statHint dl { margin: 3px 0; }
+.statHint dt { flex: none; max-width: 45%; color: #4f5f68; }
+.statHint dd { min-width: 0; white-space: normal; }
+.statHint table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.statHint :is(th,td) { padding: 3px 8px; text-align: left; border: 1px solid #dfe6e1; }
+.statHint th { background: #f2f4f2; }
+.statHint :is(th,td):nth-child(2) { width: 23%; }
+.statHint :is(th,td):last-child { width: 24%; text-align: right; }
+.statHint td small { display: block; color: #506068; font-size: 11px; }
+.statHint p { margin: 4px 8px; }
+.statHint footer { min-height: 29px; justify-content: space-between; color: #465b60; border-top: 1px solid #dfe6e1; }

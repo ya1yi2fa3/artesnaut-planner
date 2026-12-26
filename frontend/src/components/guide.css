@@ -1,0 +1,119 @@
+button.guideLink {
+  background: transparent;
+  border-radius: 3px;
+  color: #176368;
+  display: inline;
+  min-height: 0;
+  overflow-wrap: anywhere;
+  padding: 0;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+button.guideLink:hover,
+button.guideLink:focus-visible {
+  background: #dff2ed;
+  color: #134748;
+  text-decoration-style: solid;
+}
+
+.guidePreview,
+.guidePanel {
+  border-radius: 10px;
+  box-shadow: 0 8px 32px #14282e33;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  position: fixed;
+  white-space: pre-line;
+}
+
+.guidePreview {
+  background: #20383e;
+  color: white;
+  max-height: 42dvh;
+  overflow: hidden;
+  padding: 12px 15px;
+  pointer-events: none;
+  width: min(350px, calc(100vw - 24px));
+  z-index: 42;
+}
+
+.guidePreview div {
+  display: -webkit-box;
+  margin: 3px 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+
+.guidePreview small {
+  color: #a6ddd3;
+}
+
+.guidePanel {
+  background: white;
+  border: 1px solid #aec6bf;
+  bottom: 16px;
+  max-height: min(620px, 65dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 12px;
+  right: 16px;
+  width: min(414px, calc(100vw - 32px));
+  z-index: 40;
+}
+
+.guidePanel header {
+  align-items: center;
+  background: white;
+  border-bottom: 1px solid #d8e4df;
+  display: flex;
+  gap: 8px;
+  padding: 10px 0;
+  position: sticky;
+  top: 0;
+}
+
+.guidePanel h3 {
+  color: #17464d;
+  flex: 1;
+  margin: 0;
+  outline: none;
+}
+
+.guidePanel header button {
+  background: #edf4f2;
+  color: #17464d;
+  padding: 0;
+  width: 34px;
+}
+
+.guidePanel header button:hover {
+  background: #d9eae4;
+}
+
+.guidePanel p {
+  margin: 10px 0 0;
+}
+
+.skillBucket .checkField small {
+  color: #586573;
+}
+
+.skillBucket .checkField input {
+  accent-color: #225c63;
+  cursor: pointer;
+  height: 17px;
+  width: 17px;
+}
+
+@media (max-width: 720px) {
+  .guidePanel {
+    bottom: 8px;
+    max-height: 49dvh;
+    right: 8px;
+    width: calc(100vw - 16px);
+  }
+}

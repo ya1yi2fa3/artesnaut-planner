@@ -1,0 +1,88 @@
+.skillDetail {
+  color: #15334a;
+  padding: clamp(14px, 1.55vw, 22px);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.skillDetail .sdRow,
+.skillDetail .sdTitle,
+.skillDetail .sdMeta,
+.skillDetail .sdRelated,
+.skillDetail .sdCondition strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.skillDetail .sdRow { justify-content: space-between; }
+.skillDetail svg { flex-shrink: 0; }
+.skillDetail .sdPin {
+  background: transparent;
+  color: #526b7f;
+  min-height: 26px;
+  font-size: 13px;
+  padding: 0 4px;
+}
+.skillDetail .sdPin:hover,
+.skillDetail .sdPin[aria-pressed="true"] { background: #e3f4ee; color: #006c63; }
+
+.skillDetail .sdTitle {
+  margin: 21px 0 16px;
+  color: #526b7f;
+  font-size: 13px;
+  gap: 16px;
+}
+.skillDetail .sdTitle > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 52px;
+  height: 52px;
+  border-radius: 8px;
+}
+.skillDetail .sdTitle strong { font-size: 22px; color: #102e42; }
+.skillDetail .sdMeta { flex-wrap: wrap; font-size: 12px; color: #526b7f; }
+.skillDetail .sdMeta > :last-child { margin-left: auto; }
+.skillDetail .sdBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #e1f4ed;
+  color: #00655e;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.skillDetail .sdBadge[data-kind="passive"] { background: #ecf0fc; color: #394da5; }
+.skillDetail .sdBadge[data-kind="active"] { background: #ffefd9; color: #974107; }
+
+.skillDetail .sdSection {
+  border-top: 1px solid #d8e4e1;
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.skillDetail p { margin: 12px 0 0; line-height: 1.85; white-space: pre-line; }
+.skillDetail .sdContext,
+.skillDetail .sdLine { margin-top: 9px; color: #486377; font-size: 13px; }
+.skillDetail .sdContext { color: #006c63; font-weight: 600; }
+.skillDetail .sdRate { margin-top: 12px; font-weight: 700; }
+.skillDetail .sdRate b { font-size: 23px; color: #006e68; }
+.skillDetail .sdBar { background: #e3ece9; height: 8px; border-radius: 6px; overflow: hidden; margin-top: 7px; }
+.skillDetail .sdBar div { height: 100%; background: #168775; }
+.skillDetail .sdCondition {
+  background: #eff7f4;
+  color: #486377;
+  border-radius: 8px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.skillDetail .sdCondition strong { color: #006e68; margin-bottom: 5px; }
+.skillDetail .sdBlocked { background: #fff5e6; }
+.skillDetail .sdBlocked strong { color: #914106; }
+.skillDetail details { margin-top: 12px; font-size: 13px; }
+.skillDetail summary { cursor: pointer; color: #156661; }
+.skillDetail .sdRelated { margin-top: 11px; color: #12625f; font-size: 13px; }
+.skillDetail .sdRelated small { margin-left: auto; color: #526b7f; font-size: 12px; flex-shrink: 0; }

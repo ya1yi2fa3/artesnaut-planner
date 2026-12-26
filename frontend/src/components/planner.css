@@ -1,0 +1,265 @@
+.workspace.fluentEditor {
+  --planner-edge: clamp(12px, 2vw, 32px);
+  --ink: #123343;
+  --line: #d5e3e1;
+  --accent: #066c66;
+  color: var(--ink);
+  background: #f2f6f5;
+  padding: 0 var(--planner-edge) 32px;
+  min-height: 100dvh;
+}
+.fluentEditor .appHeader {
+  min-height: 66px;
+  background: white;
+  margin: 0 calc(-1 * var(--planner-edge));
+  padding: 0 var(--planner-edge);
+  border-color: var(--line);
+}
+.fluentEditor .appHeader h1 { color: var(--ink); font-size: 20px; }
+.fluentEditor .appHeader .buttonRow { gap: 6px; font-size: 13px; flex-wrap: wrap; }
+.fluentEditor .appHeader .field span, .skillWorkspace .activeSkills .field > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.fluentEditor .appHeader select { background: white; border: none; width: auto; }
+.fluentEditor .appHeader .iconButton, .fluentEditor .appHeader .smallButton {
+  color: var(--ink);
+  background: white;
+}
+.fluentEditor .appHeader button:hover { color: var(--accent); background: #eef7f4; }
+.fluentEditor .workTabs { padding: 0; margin: 0; border: 0; gap: 4px; }
+.fluentEditor .workTabs .tab {
+  background: transparent;
+  color: var(--ink);
+  border-radius: 0;
+  min-height: 64px;
+  border-bottom: 3px solid transparent;
+  padding: 3px 10px 0;
+}
+.fluentEditor .workTabs .tab.active { color: var(--accent); border-color: currentColor; font-weight: 700; }
+.fluentEditor .loadInfo { margin: 0 calc(-1 * var(--planner-edge)); padding: 0 var(--planner-edge); background: white; }
+.fluentEditor .loadInfo > summary { font-size: 12px; color: #567077; }
+.skillWorkspace .appShell {
+  margin: 0;
+  align-items: start;
+  grid-template-columns: clamp(216px, 16.4vw, 250px) minmax(0, 1fr) clamp(270px, 21vw, 340px);
+  grid-template-rows: auto auto 1fr;
+  gap: 18px;
+}
+.skillWorkspace .workPanel, .skillWorkspace .planner { display: contents; }
+.plannerIdentity {
+  display: flex;
+  gap: 14px 22px;
+  align-items: center;
+  flex-wrap: wrap;
+  grid-column: 1/-1;
+  grid-row: 1;
+  margin: 0 calc(-1 * var(--planner-edge));
+  padding: 9px var(--planner-edge) 18px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.plannerMember { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.plannerMember > svg { flex: none; background: #123e46; color: #ffd079; padding: 10px; width: 42px; height: 42px; border-radius: 9px; }
+.plannerMember select { font-size: 16px; font-weight: 700; background: white; border: none; color: var(--ink); width: auto; max-width: 235px; min-width: 0; }
+.plannerIdentity dl { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; border-left: 1px solid var(--line); margin: 0; padding: 5px 0 5px 22px; flex: 1; }
+.plannerIdentity dl div { display: flex; align-items: baseline; gap: 10px; overflow-wrap: anywhere; }
+.plannerIdentity dt { color: #516b79; font-size: 13px; white-space: nowrap; }
+.plannerIdentity dd { margin: 0; font-weight: 600; font-size: 14px; }
+.plannerIdentity > button, .plannerReturn { background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 0 14px; min-height: 38px; font-size: 14px; }
+.plannerIdentity > button:hover, .plannerIdentity > button[aria-expanded=true], .plannerReturn:hover { background: #e6f4f1; }
+.plannerIdentity .jobControls { flex-basis: 100%; }
+.plannerSlots, .plannerCenter, .plannerDetail, .skillWorkspace .resultPanel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+  box-shadow: 0 2px 5px #16454b03;
+}
+.plannerSlots { grid-area: 2 / 1; padding: 12px; }
+.plannerSlots h3 { font-size: 16px; margin: 11px 12px 14px; }
+.plannerSlots button {
+  display: grid;
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  border-radius: 8px;
+  gap: 12px 9px;
+  padding: 13px 10px;
+  font-size: 13px;
+}
+.plannerSlots button:has(i) { font-weight: 650; font-size: 14px; min-height: 63px; margin: 5px 0; }
+.plannerSlots button:hover { background: #f4f8f7; }
+.plannerSlots button[aria-pressed=true] { background: #e6f5f1; color: var(--accent); }
+.plannerSlots span { font-variant-numeric: tabular-nums; }
+.plannerSlots i { display: flex; gap: 4px; grid-column: 2/-1; min-height: 5px; }
+.plannerSlots b { flex: 1; border-radius: 5px; background: #dce7e5; }
+.plannerSlots b.filled { background: #198f80; }
+.plannerSlots .slotExcess b.filled { background: #b24920; }
+.plannerSlots small { grid-column: 2/-1; color: #b24920; }
+.plannerSlots hr { border: none; border-top: 1px solid var(--line); margin: 9px 10px; }
+.plannerCenter { grid-area: 2 / 2 / 4 / 3; container-type: inline-size; }
+.plannerCenter.plannerWide { grid-column-end: -1; padding: 12px; }
+.plannerDetail { grid-area: 2 / 3 / 4 / 4; position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
+.plannerReturn { display: none; }
+.skillWorkspace .resultPanel { grid-area: 3 / 1; position: static; top: auto; max-height: none; padding: 15px 18px; overflow-wrap: anywhere; }
+.skillWorkspace .resultPanel .buttonRow { flex-wrap: wrap; }
+.skillWorkspace .activeSkills { margin: 0; padding: 0; border: 0; }
+.skillWorkspace .activeSkills .field { margin-top: 14px; }
+.skillWorkspace .activeSkills .railHeader h3 { font-size: 15px; }
+.skillWorkspace .activeSkills select { background: #f2f7f6; font-size: 14px; border-color: transparent; color: var(--ink); }
+.skillWorkspace .strike { padding: 0; border: none; background: white; color: var(--ink); }
+.skillWorkspace .strike h4 { font-size: 12px; color: #516b79; }
+.skillWorkspace .strike .strikeValues dd { font-size: 14px; }
+.plannerEstimate div { border: none; padding: 7px 0; }
+.plannerEstimate div:last-child { color: var(--accent); border-top: 1px solid var(--line); }
+.plannerRoster { border-top: 1px solid var(--line); margin-top: 9px; padding-top: 9px; font-size: 13px; }
+.plannerRoster summary { cursor: pointer; }
+.plannerRoster[open] > summary { margin-bottom: 12px; }
+@media (max-width: 1340px) {
+  .fluentEditor .appHeader { padding-block: 8px 0; }
+  .fluentEditor .workTabs { order: 1; flex-basis: 100%; }
+  .fluentEditor .workTabs .tab { min-height: 39px; }
+  .skillWorkspace .appShell { gap: 12px; }
+}
+@media (max-width: 1050px) {
+  .skillWorkspace .appShell { grid-template-columns: 216px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; }
+  .plannerDetail { grid-area: 4 / 2; position: static; max-height: none; }
+  .plannerReturn { display: flex; margin: 0 auto 12px; }
+}
+@media (max-width: 760px) {
+  .workspace.fluentEditor { --planner-edge: 12px; }
+  .fluentEditor .appHeader .buttonRow { width: 100%; }
+  .fluentEditor .appHeader .buttonRow > small { flex: 1; min-width: 85px; overflow-wrap: anywhere; }
+  .fluentEditor .appHeader .buttonRow .smallButton { padding-inline: 4px; }
+  .fluentEditor .appHeader .iconButton { width: 30px; }
+  .fluentEditor .workTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fluentEditor .workTabs .tab { font-size: 12px; padding-inline: 0; }
+  .skillWorkspace .appShell { display: flex; flex-direction: column; align-items: stretch; }
+  .plannerIdentity { gap: 10px; justify-content: space-between; padding-block: 10px; }
+  .plannerIdentity dl { order: 1; padding: 0; border: none; gap: 4px 10px; flex-basis: 100%; }
+  .plannerIdentity .jobControls { order: 2; }
+  .plannerIdentity dl div { gap: 4px; }
+  .plannerIdentity dd, .plannerIdentity dt { font-size: 12px; }
+  .plannerMember select { max-width: 165px; font-size: 14px; }
+  .plannerSlots { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 5px; }
+  .plannerSlots h3, .plannerSlots hr, .plannerSlots svg { display: none; }
+  .plannerSlots button, .plannerSlots button:has(i) { display: flex; flex-direction: column; text-align: center; padding: 7px 2px; font-size: 12px; gap: 4px; margin: 0; }
+  .plannerSlots button:last-child { grid-column: span 2; }
+  .plannerSlots i { width: 85%; gap: 2px; }
+  .skillWorkspace .resultPanel { order: 2; }
+}
+.planner .skillBucket h3 { font-size: 15px; color: var(--ink); }
+.planner .skillBucket + .skillBucket { margin-top: 10px; }
+.planner .checkList:has(.skillTile) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(225px,100%),1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+.planner .skillTile {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: start;
+  padding: 10px;
+  border: 1px solid #dbe4e2;
+  border-radius: 8px;
+  background: #fbfcfb;
+  overflow-wrap: anywhere;
+}
+.skillTile > input { grid-area: 1 / 2; margin: 1px; }
+.skillTile > span { grid-area: 1 / 1; }
+.skillTile label { display: block; cursor: pointer; line-height: 1.5; }
+.skillTile .guideLink { font-weight: 650; text-align: left; }
+.skillTile small { font-size: 11px; }
+.skillTile .skillEffect {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 13px;
+  color: #3e515c;
+}
+.planner .skillTile:has(input:checked) { background: #e7f6f2; border-color: #279284; }
+.planner .skillTile:focus-within, .planner .skillTile:hover { border-color: #509e9c; }
+
+.standardWorkspace { --planner-edge: 24px; }
+.standardWorkspace .appShell {
+  margin-top: 16px;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.standardWorkspace .resultPanel, .standardWorkspace .workPanel {
+  border-color: var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 5px #16454b03;
+}
+.standardWorkspace .resultPanel {
+  overflow-wrap: anywhere;
+  max-height: calc(100dvh - 24px);
+  scrollbar-width: thin;
+}
+.standardWorkspace .resultPanel .railHeader { flex-wrap: wrap; }
+.standardWorkspace .plannerIdentity > .field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.standardWorkspace .plannerIdentity select { max-width: 100%; }
+.standardWorkspace .plannerIdentity .field select { width: auto; background: #f2f7f6; }
+.standardWorkspace .plannerIdentity dl div { min-width: 0; flex-wrap: wrap; }
+.standardWorkspace .subPanel, .standardWorkspace .dataRow { border-color: var(--line); }
+.standardWorkspace .tabSurface { gap: 16px; }
+.standardWorkspace .subPanel h3, .standardWorkspace .railHeader h3 { color: var(--ink); }
+.standardWorkspace .activeSkills { border-top-color: var(--line); }
+.standardWorkspace .resultPanel .strike { padding: 8px; }
+.standardWorkspace .strikeValues > div { flex-wrap: wrap; }
+.standardWorkspace .resultPanel .activeSkills select { background: #f2f7f6; font-size: 14px; }
+.standardWorkspace .equipmentDelta {
+  margin: 16px 0;
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+}
+.equipmentDelta h3 { margin: 0; font-size: 15px; }
+.equipmentDelta .deltaStat {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 1fr 1fr;
+  gap: 4px;
+  padding: 8px 0;
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.equipmentDelta .deltaStat span:first-child { text-align: left; }
+.equipmentDelta .deltaStat + .deltaStat { border-top: 1px solid #e4eeeb; }
+@media (max-width: 1365px) {
+  .workspace.standardWorkspace { --planner-edge: 16px; }
+  .standardWorkspace .appShell { grid-template-columns: 208px minmax(0, 1fr); gap: 12px; }
+  .standardWorkspace .resultPanel, .standardWorkspace .workPanel { padding: 12px; }
+}
+@media (min-width: 1024px) {
+  .standardWorkspace .resultPanel { top: 12px; z-index: auto; }
+}
+@media (max-width: 1023px) {
+  .standardWorkspace .appShell { grid-template-columns: minmax(0, 1fr); }
+  .standardWorkspace .resultPanel { max-height: 25dvh; }
+}
+@media (max-width: 639px) {
+  .workspace.standardWorkspace { --planner-edge: 12px; }
+  .standardWorkspace .workPanel { padding: 10px; }
+  .standardWorkspace .plannerIdentity { gap: 8px; }
+  .standardWorkspace .plannerMember { max-width: 100%; }
+  .standardWorkspace .plannerMember select { max-width: 145px; }
+  .standardWorkspace .plannerIdentity > button { padding-inline: 8px; }
+  .standardWorkspace .plannerIdentity > .field { order: 2; }
+  .standardWorkspace .plannerIdentity :is(button,select), .standardWorkspace .workTabs button.tab { min-height: 44px; }
+}

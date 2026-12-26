@@ -1,0 +1,10 @@
+node_modules/
+dist/
+frontend/src/generated/
+*.local
+.env*
+*.sqlite*
+!frontend/public.sqlite
+*.db
+*.log
+data/

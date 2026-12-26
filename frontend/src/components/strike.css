@@ -1,0 +1,51 @@
+.strikeCondition {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #225c63;
+  overflow-wrap: anywhere;
+}
+.strike {
+  margin-top: 10px;
+  padding: 12px;
+  background: #f1f6f4;
+  border: 1px solid #d7e4df;
+  border-radius: 10px;
+  color: #16454b;
+  overflow-wrap: anywhere;
+}
+.strike h4, .strikeValues div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  justify-content: space-between;
+  margin: 0;
+}
+.strike h4 span { font-size: 12px; font-weight: 500; color: #556e6c; }
+.strike summary { font-size: 13px; cursor: pointer; padding: 5px 0; }
+.strikeTarget summary { text-decoration: underline dotted; text-underline-offset: 3px; }
+.strikeTarget input, .strikeTarget select { display: block; width: 100%; min-width: 0; margin: 5px 0; }
+.strikeValues { margin: 4px 0; font-variant-numeric: tabular-nums; }
+.strikeValues div { padding: 5px 0; border-top: 1px solid #d7e4df; }
+.strikeValues dt { color: #435a5c; font-size: 13px; }
+.strikeValues dd { font-weight: 700; margin: 0 0 0 auto; font-size: 16px; }
+.strikeHit div:first-child dd, .strikeCondition strong { color: #11655c; }
+.strikeHit div:nth-child(3) dd { color: #904616; }
+.strikeTrap, .strikeHitTitle, .strikePoison { display: block; margin-top: 6px; font-size: 14px; }
+.strikeTrap { border-left: 3px solid #43807a; padding-left: 8px; margin-bottom: 10px; }
+.strikePoison strong { color: #654083; }
+.strikeMulti { margin: 10px 0; font-size: 14px; }
+.strikeMulti strong, .strikeMulti dd { color: #11655c; }
+.strikeAgain { margin: 10px 0; font-size: 14px; }
+.strikeAgain strong, .strikeAgain dd, .againScenario > summary { color: #11655c; font-weight: 700; }
+.againSource, .againScenario { border-top: 1px solid #d7e4df; }
+.againSource summary { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: baseline; }
+.againSource summary::before { content: "▸"; }
+.againSource[open] summary::before { content: "▾"; }
+.againSource b { font-variant-numeric: tabular-nums; }
+.againSource p { margin: 0 0 5px 14px; }
+.strikePoison .strikeValues div { padding: 3px 0; }
+.strikeNotes summary { color: #4e6669; }
+.strike p, .strikeNote { margin: 6px 0 0; line-height: 1.5; font-size: 13px; }
+.strikeNote button { display: block; margin-top: 8px; }

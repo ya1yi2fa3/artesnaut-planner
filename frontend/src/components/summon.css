@@ -1,0 +1,45 @@
+.summonView .field { grid-template-columns: minmax(0, 1fr); }
+.summonView select { max-width: 100%; }
+.summonInfo, .summonTiers {
+  background: #f1f6f4;
+  border: 1px solid #d7e4df;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+  color: #254f53;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.summonInfo header, .summonInfo dl > div, .summonTiers header, .magicTrial {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.summonInfo header strong, .summonTiers h2 { font-size: 16px; margin: 0; }
+.summonInfo dl { margin: 6px 0; line-height: 1.75; }
+.summonInfo dd { margin: 0; font-weight: 650; }
+.summonInfo p { margin: 5px 0 0; line-height: 1.5; font-size: 12px; }
+.magicTrial { margin-top: 8px; }
+.magicTrial input { flex: 1 1 72px; min-width: 0; text-align: right; font-weight: 650; }
+.magicTrial input::placeholder { color: #254f53; opacity: 1; }
+.magicTrial input, .magicTrial button { min-height: 30px; padding: 4px 7px; font-size: 13px; }
+.summonTiers header { justify-content: flex-start; gap: 4px 14px; margin-bottom: 8px; }
+.summonTiers header strong { margin-left: auto; }
+.summonTiers > div {
+  display: grid;
+  grid-template-columns: 94px 60px 1fr;
+  align-items: baseline;
+  padding: 5px 0;
+  color: #57676b;
+  border-top: 1px solid #d7e4df;
+}
+.summonTiers .unlocked { color: #13635b; }
+.summonTiers > div > div, .summonTiers details > div { display: flex; flex-wrap: wrap; gap: 3px 14px; }
+.summonTiers summary { cursor: pointer; padding: 6px 0 2px; }
+.summonTiers details > div { padding: 6px 0; }
+@media (max-width: 650px) {
+  .summonTiers > div > div { grid-column: 1 / -1; }
+}

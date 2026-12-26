@@ -1,0 +1,87 @@
+.jobControls,
+.masteryControls {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid #cfdfd9;
+  border-radius: 9px;
+  background: #f5f9f7;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.jobSources,
+.jobLists,
+.masteryJobs {
+  display: grid;
+  align-items: start;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.jobSources :is(select, .field) { min-width: 0; }
+.jobSources select { background: white; }
+.jobSources .field:first-child { grid-column: 1 / -1; }
+
+.jobPicker {
+  border-radius: 6px;
+  background: white;
+  border: 1px solid #cfdfd9;
+  min-width: 0;
+}
+
+.jobPicker summary {
+  color: #225c63;
+  font-weight: 650;
+  font-size: 13px;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.jobPicker summary span { margin-left: 6px; font-weight: 400; color: #374750; }
+.jobPicker[open] { grid-column: 1 / -1; }
+.jobPicker[open] summary { border-bottom: 1px solid #e0eae5; }
+.jobOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px), 1fr));
+  gap: 4px;
+  padding: 6px;
+  max-height: 36dvh;
+  overflow: auto;
+}
+
+.jobOptions .rawValues { grid-column: 1 / -1; }
+.jobOptions .checkField { padding: 4px; border-radius: 5px; font-size: 13px; }
+.jobOptions .checkField:has(:checked) { background: #e1f1eb; color: #174d52; }
+:is(.jobOptions, .masteryHeader) .checkField { cursor: pointer; min-height: 32px; }
+:is(.jobOptions, .masteryHeader) input { accent-color: #225c63; width: 16px; height: 16px; flex: none; }
+
+.masteryHeader { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.masteryHeader h3 { margin: 0; font-size: 16px; }
+.masteryHeader small { color: #225c63; margin-left: 6px; }
+.masteryControls p { margin: 0; font-size: 13px; color: #4d6169; }
+.masteryJobs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr)); align-items: stretch; }
+.masteryJob { padding: 10px; background: white; border-radius: 6px; border: 1px solid #d8e3de; }
+.masteryJob strong { display: block; color: #415b61; font-size: 12px; margin-bottom: 5px; }
+.masteryJobs small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: 3px;
+  color: #4d6169;
+  line-height: 1.55;
+  font-size: 13px;
+}
+
+@container (min-width: 510px) {
+  .jobSources { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .jobSources .field:first-child { grid-column: auto; }
+}
+.masterySwitch { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.masterySwitch label { cursor: pointer; font-size: 12px; }
+.masterySwitch input { accent-color: #225c63; }
+.masteryJob:has(.masterySwitch input:not(:checked)) { background: #f2f3f3; color: #596368; }
