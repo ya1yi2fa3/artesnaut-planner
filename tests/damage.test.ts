@@ -51,6 +51,39 @@ for (const {version,payload} of catalogs) {
     close(sure.hit_pct!,90);
   });
 
+  test(version + " offers chapter five targets across floors and difficulties", () => {
+    const chapter = {
+      "新大陸の海": [457, 458, 459],
+      "古代の水葬場": [460, 461, 462, 463],
+      "フイユルージュワイナリー": [464, 465, 466, 475, 477, 512],
+      "いかずち大海溝": [467, 468, 469, 470, 471],
+      "リヴァイアサンの胃袋": [459, 461, 472, 473],
+      "占星帝国ガガリオン": [464, 465, 475, 476, 477, 478, 479, 480],
+      "星崩しの古塔": [481, 482, 483, 484, 485, 486],
+      "熱風のキノコ谷": [487, 488, 489, 490, 491],
+      "美食帝国パレドフラム・厨房": [492, 493, 494, 495],
+      "隔絶修行山": [496, 497, 498, 499, 500],
+      "エンジェルスワンプ": [501, 502, 503, 504, 505],
+      "美食帝国パレドフラム・謁見室": [506, 507, 508, 509, 510, 511],
+    };
+    const ids = new Set(Object.values(chapter).flat());
+    const targets = new Map(catalog.enemies.map(e => [e.id, e]));
+    assert.equal(targets.size, catalog.enemies.length);
+    assert.equal(targets.get(495)?.name, "ジャックオランタン");
+    assert.equal(targets.get(511)?.name, "美食帝ショコリーヌ");
+    assert.equal(targets.get(511)?.boss, true);
+    assert.equal(targets.get(501)?.name, "幻のブルーローズ");
+    for (const monster of ids) {
+      const enemy = targets.get(monster);
+      assert.ok(enemy, "Missing target #" + monster);
+      for (const difficulty of catalog.difficulties) {
+        assert.ok(enemy.stats[difficulty].HP > 0);
+        const result = hit(base, { monster, difficulty });
+        assert.ok(Number.isFinite(result.average_hit?.weighted));
+      }
+    }
+  });
+
   test(version + " element groups, dynamic power, endpoint conservation and magic", () => {
     const p = {...enable(10120,10790), elements:["斬","壊","火"], weapons:["斧"]};
     const result = hit(p);
