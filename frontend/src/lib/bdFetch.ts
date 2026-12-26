@@ -8,7 +8,7 @@ const sources = {
 export type Server = keyof typeof sources | "auto";
 const fields = [
   "status", "raceId", "jobId", "subJobIds", "nickNamePrefixId", "nickNameSuffixId",
-  "skillIds", "items", "exp", "raceLearnedLevelSkills", "mainJobLevelSkills",
+  "skillIds", "items", "exp", "jobExp", "subJobExps", "raceLearnedLevelSkills", "mainJobLevelSkills",
   "subJobLevelSkills", "skinLearnedLevelSkills"
 ];
 const maxBytes = 2 * 1024 * 1024;

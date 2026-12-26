@@ -20,7 +20,7 @@ try {
     const skills = new Set(data.skills.map(s => s.id));
     const monsters = new Set(data.enemies.map(m => m.id));
     const items = new Set(data.items.map(i => i.id));
-    assert(skills.has(0) && monsters.has(0) && items.size > 0);
+    assert(skills.has(0) && skills.has(1) && monsters.has(0) && items.size > 0);
     assert.equal(skills.size, data.skills.length);
     assert.equal(skills.size, Object.keys(data.actions).length);
     for (const s of data.skills) {

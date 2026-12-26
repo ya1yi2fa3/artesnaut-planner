@@ -27,7 +27,10 @@ test("auto tries the three servers only for unreadable documents and requests no
     visited.push(url.pathname.split("/").slice(-2).join("/"));
     const mask = url.searchParams.getAll("mask.fieldPaths");
     if (visited.length <= 3) assert.deepEqual(mask, ["status"]);
-    else assert.ok(mask.includes("status") && mask.includes("items") && mask.includes("skillIds"));
+    else {
+      assert.ok(mask.includes("status") && mask.includes("items") && mask.includes("skillIds"));
+      assert.ok(mask.includes("jobExp") && mask.includes("subJobExps"));
+    }
     if (visited.length < 3) return new Response(null, { status: visited.length === 1 ? 403 : 404 });
     return Response.json({fields:{status:{integerValue:"2"},authorId:{stringValue:"ignored"}}});
   });

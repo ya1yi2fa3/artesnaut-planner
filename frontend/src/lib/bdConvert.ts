@@ -55,9 +55,38 @@ function maps(fields: Fields, key: string): Fields[] {
   });
 }
 
+function experience(raw: unknown, key: string) {
+  const exp = optional(raw, key);
+  if (exp !== null && exp < 0) invalid(key);
+  return exp;
+}
+
+function jobExperience(fields: Fields, main: number, warnings: string[]) {
+  const jobs = new Map<number, number>();
+  const map = value(fields.subJobExps, "mapValue", "subJobExps");
+  if (map !== null) {
+    if (!isPlainObject(map) || (map.fields !== undefined && !isPlainObject(map.fields))) invalid("subJobExps");
+    for (const [key, raw] of Object.entries(map.fields ?? {})) {
+      if (!/^(0|[1-9]\d{0,15})$/.test(key) || !Number.isSafeInteger(Number(key))) invalid("subJobExps");
+      const exp = experience(raw, "subJobExps");
+      if (exp !== null) jobs.set(Number(key), exp);
+    }
+  }
+  const exp = experience(fields.jobExp, "jobExp");
+  if (exp !== null) {
+    if (jobs.has(main) && jobs.get(main) !== exp) {
+      warnings.push("メインジョブの経験値が一致しないため、メインジョブ側の記録を使用しました。");
+    }
+    jobs.set(main, exp);
+  }
+  return jobs;
+}
+
+// Cumulative experience to reach job Lv.10 in both supported 5.7 versions.
+const masteryExp = { primary: 273412, secondary: 1473073 };
+
 function characterLevel(c: Catalog, fields: Fields, override: number | undefined, warnings: string[]) {
-  const exp = optional(fields.exp, "exp");
-  if (exp !== null && exp < 0) invalid("exp");
+  const exp = experience(fields.exp, "exp");
   const table: number[] | undefined = c.rules.characterExp;
   let found = 0;
   if (exp !== null && table) {
@@ -70,7 +99,6 @@ function characterLevel(c: Catalog, fields: Fields, override: number | undefined
     return override;
   }
   if (!found) throw new Error("経験値から判定できないため、レベルを指定してください。");
-  warnings.push(`経験値から Lv.${found} と判定しました。`);
   return found;
 }
 
@@ -99,6 +127,8 @@ export function convertBuild(c: Catalog, fields: Fields, level?: number): { team
 
   const on = new Set(list(fields, "skillIds", true).map(x => integer(x, "skillIds")));
   if (!on.size) warnings.push("有効スキルが空のため、すべてのスキルを無効にしました。");
+  const jobExp = jobExperience(fields, main, warnings);
+  const inferred: string[] = [];
   const primary: number[] = [], secondary: number[] = [], mastered: number[] = [];
   for (const id of new Set([main, ...sub])) {
     const job = lookup(menu.jobs, id, "ジョブ");
@@ -106,9 +136,16 @@ export function convertBuild(c: Catalog, fields: Fields, level?: number): { team
       if (!job?.tier) warnings.push(`ジョブ #${id} の区分が不明なため、サブジョブに仮置きしました。`);
       (job?.tier === "primary" ? primary : secondary).push(id);
     }
-    if (job?.master_skills?.length && job.master_skills.every(s => on.has(s.id))) mastered.push(id);
+    if (!job?.master_skills?.length) continue;
+    const exp = jobExp.get(id);
+    if (exp !== undefined && (job.tier === "primary" || job.tier === "secondary")) {
+      if (exp >= masteryExp[job.tier]) mastered.push(id);
+    } else {
+      inferred.push(job.name);
+      if (job.master_skills.every(s => on.has(s.id))) mastered.push(id);
+    }
   }
-  warnings.push("ジョブの極意は有効スキルから推定しました。ジョブレベルは反映されません。");
+  if (inferred.length) warnings.push(`ジョブレベルを確認できないため、${inferred.join("、")}の極意は有効スキルから推定しました。`);
 
   const skills: Record<string, number[]> = {};
   const skinSources: (number | null)[] = [];
@@ -167,7 +204,7 @@ export function convertBuild(c: Catalog, fields: Fields, level?: number): { team
   }
   const member: Member = {
     level: characterLevel(c, fields, level, warnings), race, main_job: main, primary_jobs: primary,
-    sub_jobs: secondary, mastered_jobs: mastered, nicknames: { prefix, suffix }, skills,
+    sub_jobs: secondary, mastered_jobs: mastered, include_basic_actions: true, nicknames: { prefix, suffix }, skills,
     ...(skin !== null ? { skin } : skinSources.length ? {
       imported_skin_sources: skinSources.map((costume, i) => ({ skill: skills.skin[i], costume }))
     } : {}),
@@ -183,7 +220,11 @@ export function convertBuild(c: Catalog, fields: Fields, level?: number): { team
   member.skills_off = [...derived].filter(id => !on.has(id)).sort((a, b) => a - b);
   const extra = [...on].filter(id => !first.on.has(id));
   member.extra_skills = extra;
-  if (extra.length) warnings.push(`取得元を計算で確認できない ${extra.length} 件を追加スキルに設定しました。`);
+  const unlinked = extra.filter(id => known.has(id));
+  if (unlinked.length) {
+    const names = unlinked.slice(0, 5).map(id => findByRef(c.skills, id)!.name);
+    warnings.push(`取得元を確認できないスキル ${unlinked.length} 件を追加スキルに設定しました（${names.join("、")}${unlinked.length > 5 ? " ほか" : ""}）。`);
+  }
   if (missing.size) warnings.push(`未収録のIDを保持しました。計算には反映されません（${[...missing].join("、")}）。`);
   for (const id of unknownOrigins) warnings.push(`入手元モンスター #${id} は敵一覧にないため、入手履歴に ID をそのまま残しました。`);
   const { team } = readTeam({ game_version: menu.game_version, members: [member] });

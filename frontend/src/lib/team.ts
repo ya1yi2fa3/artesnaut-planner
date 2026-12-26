@@ -44,7 +44,7 @@ const memberFields = fields({
   current_hp: value => typeof value === "number" && Math.abs(value) <= Number.MAX_SAFE_INTEGER,
   race: ref, skin: ref, main_job: ref, main_job_tier: text,
   primary_jobs: list(ref), sub_jobs: list(ref), mastered_jobs: list(ref), extra_ailments: list(text),
-  skills_off: list(ref), extra_skills: list(ref),
+  include_basic_actions: flag, skills_off: list(ref), extra_skills: list(ref),
   skills: fields({ race: list(ref), main_job: list(ref), sub_job: list(ref), skin: list(ref) }),
   preview_counts: fields({ fury: count, focus: count, fortitude: count }),
   nicknames: value => nickname(value) || list(nickname)(value),

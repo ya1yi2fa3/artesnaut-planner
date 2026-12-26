@@ -46,6 +46,8 @@ Your browser saves your draft automatically. Export a backup before switching de
 - **Import** — Paste a v2 string exported by this tool into the same tab and select **読み込む** (Import). A successful import replaces the current party. Export it first if you want to keep it.
 - **Public game build** — In **保存・共有**, paste an in-game share link, an individual build URL from the [official Wiki](https://artesnaut.com/wiki/builds/?lang=ja), or a BD ID. **プレビュー** sends only the ID from your input to the game's Firestore service. Check the level and any missing entries before confirming. Confirmation replaces your entire party with one character. Unlisted IDs are retained but omitted from calculations.
 
+The preview derives character level and job mastery from experience. Attack and Guard are basic actions. The build’s active skill list determines which actions and mastery skills are switched on. If job experience is missing, the preview flags any mastery it inferred from active skills.
+
 ## Run locally
 
 Install Node.js 24.12 or later and npm. Run these commands from the repository root. In Windows PowerShell, you can use `npm.cmd` in place of `npm`.

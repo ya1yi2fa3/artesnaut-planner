@@ -173,6 +173,44 @@ for (const c of catalogs) {
     }
   });
 
+  test(version + " imports capped jobs and basic actions without routine warnings", () => {
+    const fields = { ...base, exp: int(104108920), jobId: int(7), jobExp: int(1473073),
+      subJobIds: list(int(1), int(2)), subJobExps: map({ 1: int(273412), 2: int(273411), 7: int(1473073) }),
+      skillIds: list(int(0), int(60001)) };
+    const { team, warnings } = convertBuild(c, fields);
+    assert.deepEqual(warnings, []);
+    const [m] = team.members;
+    assert.equal(m.level, 110);
+    assert.deepEqual(m.mastered_jobs, [7, 1]);
+    assert.deepEqual(m.extra_skills, []);
+    const r = resolveMember(c, m, 0);
+    assert.deepEqual(new Set(r.on.keys()), new Set([0, 60001]));
+    assert.deepEqual(r.on.get(0)?.sources, ["基本動作"]);
+    assert.deepEqual(r.off.find(s => s.id === 1)?.sources, ["基本動作"]);
+    assert.ok(r.off.some(s => s.id === 60008));
+    assert.ok(!r.off.some(s => s.id === 60002));
+    assert.deepEqual(convertBuild(c, fields, 110).warnings, []);
+    assert.match(convertBuild(c, fields, 90).warnings.join(" "), /Lv.110.*Lv.90/);
+    const conflict = convertBuild(c, { ...fields, jobExp: int(1473072) });
+    assert.deepEqual(conflict.team.members[0].mastered_jobs, [1]);
+    assert.match(conflict.warnings.join(" "), /経験値が一致/);
+    assert.deepEqual(convertBuild(c, { ...fields, jobExp: undefined }).warnings, []);
+  });
+
+  test(version + " keeps missing experience and unlinked skills visible", () => {
+    const { team, warnings } = convertBuild(c, { ...base, skillIds: list(int(1), int(60001), int(4)) });
+    const [m] = team.members;
+    assert.deepEqual(m.mastered_jobs, [1]);
+    assert.deepEqual(m.extra_skills, [4]);
+    assert.match(warnings.join(" "), /極意は有効スキルから推定/);
+    assert.match(warnings.join(" "), /取得元を確認できないスキル 1 件/);
+    const r = resolveMember(c, m, 0);
+    assert.deepEqual(r.on.get(1)?.sources, ["基本動作"]);
+    assert.ok(!r.on.has(0) && r.off.some(s => s.id === 0));
+    assert.equal(resolveMember(c, {}, 0).has(0), false);
+    assert.throws(() => readTeam({members: [{include_basic_actions: 1}]}));
+  });
+
   test(version + " derives levels at thresholds and accepts an explicit override", () => {
     for (const [exp, level] of [[0, 1], [99, 1], [100, 2], [104108920, 110], [999999999, 110]]) {
       assert.equal(convertBuild(c, { ...base, exp: int(exp) }).team.members[0].level, level);
@@ -186,6 +224,8 @@ for (const c of catalogs) {
 
   test(version + " rejects missing fields and corrupt typed values", () => {
     for (const patch of [
+      { jobExp: int(-1) }, { subJobExps: map({ 1: int(-1) }) }, { subJobExps: map({ "01": int(3) }) },
+      { subJobExps: { mapValue: { fields: null } } }, { subJobExps: list(int(1)) },
       { raceId: undefined }, { jobId: { integerValue: false } }, { skillIds: undefined },
       { skillIds: { arrayValue: { values: null } } }, { exp: int(-1) }, { exp: { integerValue: "1.0" } },
       { exp: { integerValue: "9007199254740993" } }, { raceId: { ...int(1), doubleValue: 1 } },

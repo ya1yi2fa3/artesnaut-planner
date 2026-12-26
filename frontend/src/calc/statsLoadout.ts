@@ -101,6 +101,9 @@ export function resolveMember(c: Catalog, member: Member, index: number) {
     }
   }
   for (const set of sets) for (const id of set.mods.skills) add(id, "resonance:" + (set.name ?? "共鳴"));
+  if (member.include_basic_actions === true) {
+    for (const id of [0, 1]) add(id, "基本動作");
+  }
   for (const ref of listOf(member.extra_skills)) add(ref, "extra");
   for (const ref of listOf(member.skills_off)) {
     const skill = findByRef(c.skills, ref);
