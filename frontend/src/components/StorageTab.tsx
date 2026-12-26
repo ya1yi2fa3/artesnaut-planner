@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
+import { BuildImport } from "./BuildImport.tsx";
 import type { Team } from "../lib/types.ts";
 
 export type StorageActions = {
   exportString: () => Promise<string | null>;
+  importBuild: (candidate: Team, source: Team) => Promise<void>;
   importString: (value: string) => Promise<void>;
 };
 
@@ -31,6 +33,7 @@ export function StorageTab({ actions, busy, team }: { actions: StorageActions; b
   }
 
   return <div className="tabSurface" data-testid="tab-panel-storage">
+    <BuildImport team={team} busy={busy} onApply={actions.importBuild} />
     <section className="subPanel">
       <h3>編成を書き出す</h3>
       <p>下書きの保存先はこのブラウザだけです。別の端末で使う場合は、文字列を作成して保管してください。</p>

@@ -308,6 +308,14 @@ export function App() {
         return null;
       }
     },
+    importBuild: async (candidate, source) => {
+      if (teamRef.current !== source || candidate.game_version !== menuRef.current?.game_version ||
+          candidate.members.length !== 1) {
+        fail("編成またはゲームバージョンが一致しません。共有 BD を読み直してください。");
+        return;
+      }
+      await applyTeam(candidate, "共有 BD を取り込みました");
+    },
     importString: (text) =>
       withBusy(async () => {
         const before = teamRef.current;

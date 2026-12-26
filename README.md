@@ -38,6 +38,7 @@ Your browser saves your draft automatically. Export a backup before switching de
 
 - **Export** — Open **保存・共有** (Save & Share), select **共有用の文字列を作成** (Create share string), then **コピー** (Copy). The string includes every party member's name and any extra fields retained from an import. Check the contents before sharing.
 - **Import** — Paste a v2 string exported by this tool into the same tab and select **読み込む** (Import). A successful import replaces the current party. Export it first if you want to keep it.
+- **Public game build** — In **保存・共有**, paste an in-game share link, an individual build URL from the [official Wiki](https://artesnaut.com/wiki/builds/?lang=ja), or a BD ID. **プレビュー** sends only the ID from your input to the game's Firestore service. Check the level and any missing entries before confirming. Confirmation replaces your entire party with one character. Unlisted IDs are retained but omitted from calculations.
 
 ## Run locally
 

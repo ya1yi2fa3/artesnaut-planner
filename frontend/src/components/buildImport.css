@@ -1,0 +1,12 @@
+.buildImport { overflow-wrap: anywhere; }
+.buildImport .dataRowHead { margin-bottom: 12px; }
+.buildImport .dataRowHead h3 { margin: 0; }
+.buildImport .dataRowHead a { font-size: 13px; }
+.buildFields { display: flex; flex-wrap: wrap; gap: 10px; }
+.buildFields .field { flex: 1 1 125px; margin: 0; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.buildFields .field:first-child { flex: 5 1 340px; }
+.buildFields input, .buildFields select { min-width: 0; }
+.buildImport button:disabled { opacity: .55; cursor: default; }
+.buildImport .warning { margin-top: 8px; }
+.buildResult { margin-top: 12px; background: #eef5f3; padding: 12px; border-radius: 6px; }
+.buildResult p { margin: 6px 0 10px; }

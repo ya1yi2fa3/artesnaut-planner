@@ -7,7 +7,7 @@ import { readTeam } from "./lib/team.ts";
 
 const cache = new Map<string, Promise<Catalog>>();
 
-async function load(version: string): Promise<Catalog> {
+export async function load(version: string): Promise<Catalog> {
   if (!Object.hasOwn(files, version)) throw new Error();
   const current = cache.get(version);
   if (current) return current;
