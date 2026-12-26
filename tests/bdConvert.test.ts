@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import type { Catalog } from "../frontend/src/calc/catalog.ts";
-import { resolveMember } from "../frontend/src/calc/statsLoadout.ts";
+import { editEquipment, equipmentBonuses, readEquipment } from "../frontend/src/lib/slots.ts";
+import { readTeam } from "../frontend/src/lib/team.ts";
+import { computeGear, resolveMember } from "../frontend/src/calc/statsLoadout.ts";
 import { convertBuild } from "../frontend/src/lib/bdConvert.ts";
 
 const db = new DatabaseSync(new URL("../frontend/public.sqlite", import.meta.url), { readOnly: true });
@@ -63,6 +65,8 @@ for (const c of catalogs) {
     assert.equal(first.info.same_option_count, 3);
     assert.equal(first.info.option_drop_bonus, true);
     assert.equal(first.info.title_drop_bonus, true);
+    assert.equal(first.info.engraved, undefined);
+    assert.equal(readEquipment(m.equipment)[0].entry.engraved, true);
     assert.equal(first.info.history_type, 15);
     assert.equal(first.monster, 276);
     assert.equal(second.info.artifact, true);
@@ -71,6 +75,74 @@ for (const c of catalogs) {
     assert.match(warnings.join(" "), /入手元モンスター #999999/);
     assert.match(warnings.join(" "), /刻銘/);
     assert.match(warnings.join(" "), /★3/);
+  });
+
+  test(version + " resolves engraving before reconciling enabled and disabled skills", () => {
+    const items = list(map({ itemId: int(1), nickNameId: int(1109), isEngraved: { booleanValue: true } }));
+    const { team, warnings } = convertBuild(c, { ...base, items, skillIds: list(int(10592)) });
+    const [member] = team.members;
+    assert.deepEqual(member.extra_skills, []);
+    assert.ok((member.skills_off as number[]).includes(70450));
+    assert.ok(!warnings.some(w => w.includes("刻銘")));
+    const r = resolveMember(c, member, 0);
+    assert.equal(r.gear[0].info.engraved, true);
+    assert.match(r.on.get(10592)!.sources[0], /^title:/);
+    assert.ok(!r.on.has(70450));
+    assert.ok(!resolveMember(c, { ...member, equipment: {} }, 0).on.has(10592));
+    const both = { ...member, extra_skills: [10592] };
+    assert.equal(resolveMember(c, both, 0).on.get(10592)!.sources.length, 2);
+    assert.deepEqual(resolveMember(c, { ...both, equipment: {} }, 0).on.get(10592)!.sources, ["extra"]);
+    assert.throws(() => readTeam({ members: [{ equipment: { 武器1: { item: 1, engraved: 1 } } }] }));
+  });
+
+  test(version + " engraving grants title skills without multiplying title stats", () => {
+    for (const stars of [0, 1, 2, 3]) {
+      const gear = (flags: object) => {
+        const entry = { item: 1, title: 1109, stars, option_drop_bonus: true, ...flags };
+        const owner = resolveMember(c, { equipment: { 武器1: entry } }, 0);
+        const item = computeGear(c, owner, owner.gear[0], false, c.menu.options);
+        return { owner, item };
+      };
+      const plain = gear({});
+      const engraved = gear({ engraved: true });
+      assert.ok(!plain.owner.has(10592));
+      assert.ok(engraved.owner.has(10592) && engraved.owner.has(70450));
+      assert.deepEqual(engraved.item.raw, plain.item.raw);
+      assert.equal(engraved.item.info.option_drop_bonus, true);
+      assert.equal(engraved.item.info.title_drop_bonus, false);
+      const full = gear({ engraved: true, title_drop_bonus: true });
+      assert.equal(full.item.info.engraved, undefined);
+      assert.equal(full.owner.on.get(10592)!.sources.length, 1);
+      assert.notDeepEqual(full.item.raw, plain.item.raw);
+      const artifact = gear({ engraved: true, artifact: true });
+      assert.equal(artifact.item.info.same_option_count, 3);
+      assert.equal(artifact.item.info.title_drop_bonus, true);
+      assert.equal(artifact.item.info.engraved, undefined);
+    }
+  });
+
+  test(version + " keeps manual bonuses and lets users remove inactive settings", () => {
+    const rows = readEquipment({ 武器1: { item: 1, title: 0, stars: 1, option_drop_bonus: true } });
+    const edit = (r: typeof rows, k: string, v: unknown) => editEquipment(c.menu, r, 0, k, v);
+    const engraved = edit(rows, "engraved", true);
+    assert.equal(engraved[0].entry.engraved, true);
+    const artifact = edit(engraved, "stars", "artifact");
+    assert.equal(artifact[0].entry.engraved, false);
+    assert.equal(equipmentBonuses(c.menu, artifact[0].entry).titleDrop, true);
+    assert.strictEqual(edit(artifact, "engraved", true), artifact);
+    assert.strictEqual(edit(artifact, "option_drop_bonus", false), artifact);
+    const normal = edit(artifact, "artifact", false);
+    assert.equal(normal[0].entry.stars, 1);
+    assert.equal(equipmentBonuses(c.menu, normal[0].entry).titleDrop, false);
+    assert.equal(edit(engraved, "title", null)[0].entry.engraved, false);
+    const full = edit(engraved, "title_drop_bonus", true);
+    assert.equal(full[0].entry.engraved, false);
+    assert.equal(edit(full, "title", null)[0].entry.title_drop_bonus, false);
+    const imported = readEquipment({ 武器1: { item: 1, engraved: true, title_drop_bonus: true } });
+    assert.ok(equipmentBonuses(c.menu, imported[0].entry).inactiveTitleDrop);
+    assert.equal(edit(imported, "engraved", false)[0].entry.engraved, false);
+    assert.equal(edit(imported, "title_drop_bonus", false)[0].entry.title_drop_bonus, false);
+    assert.equal(imported[0].entry.engraved, true);
   });
 
   test(version + " preserves unknown IDs and reports omissions", () => {
@@ -119,6 +191,7 @@ for (const c of catalogs) {
       { exp: { integerValue: "9007199254740993" } }, { raceId: { ...int(1), doubleValue: 1 } },
       { subJobIds: list(int(2), int(2)) }, { mainJobLevelSkills: list(map({})) },
       { items: list(map({ itemId: int(1), isRelic: int(1) })) },
+      { items: list(map({ itemId: int(1), isEngraved: int(1) })) },
       { items: list(map({ itemId: int(1), options: list(map({ key: int(1), level: int(0) })) })) }
     ]) assert.throws(() => convertBuild(c, { ...base, ...patch }, 1), /不正/);
   });

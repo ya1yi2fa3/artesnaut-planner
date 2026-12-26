@@ -1,7 +1,7 @@
 import type { Catalog } from "../calc/catalog.ts";
 import { resolveMember } from "../calc/statsLoadout.ts";
 import { findByRef, partName } from "./menu.ts";
-import { slotNames } from "./slots.ts";
+import { equipmentBonuses, slotNames } from "./slots.ts";
 import { isPlainObject, readTeam } from "./team.ts";
 import type { Member, Team } from "./types.ts";
 
@@ -151,15 +151,20 @@ export function convertBuild(c: Catalog, fields: Fields, level?: number): { team
     if (!artifact && (stars !== options.length || new Set(options.map(op => op.name)).size > 1)) {
       warnings.push(`装備 #${item} の星数は ★${stars} と推定しました。`);
     }
-    if (flag(it, "isEngraved")) warnings.push(`装備 #${item} の刻銘は計算に反映されません。`);
     return { part, entry: {
       item, ...(title === null ? {} : { title }), options, stars, artifact,
       option_drop_bonus, title_drop_bonus: flag(it, "hasNickNameDropBonus"),
+      ...(flag(it, "isEngraved") ? { engraved: true } : {}),
       history_type: optional(it.historyTypeValue, "historyTypeValue"),
       history_monster
     } };
   }).sort((a, b) => (a.part ?? Infinity) - (b.part ?? Infinity));
   const slots = slotNames(gear.map(g => partName(menu, g.part)));
+  for (const { entry } of gear) {
+    if (entry.engraved && !equipmentBonuses(menu, entry).canEngrave) {
+      warnings.push(`装備 #${entry.item} の刻銘は無効です。称号と DROPボーナスの設定をご確認ください。`);
+    }
+  }
   const member: Member = {
     level: characterLevel(c, fields, level, warnings), race, main_job: main, primary_jobs: primary,
     sub_jobs: secondary, mastered_jobs: mastered, nicknames: { prefix, suffix }, skills,

@@ -170,6 +170,42 @@ export function patchRow(rows: EquipRow[], index: number, key: string, value: un
   return rows.map((row, position) => (position === index ? { ...row, entry: setKey(row.entry, key, value) } : row));
 }
 
+export function equipmentBonuses(menu: Menu, entry: EquipEntry) {
+  const flag = (key: string) => (entry[key] ?? menu.defaults.item[key]) === true;
+  const title = findByRef(menu.titles, entry.title);
+  const artifact = flag("artifact") || entry.stars === "artifact";
+  const optionDrop = artifact || flag("option_drop_bonus");
+  const titleDrop = !!title && (artifact || flag("title_drop_bonus"));
+  const inactiveTitleDrop = !title && !artifact && flag("title_drop_bonus");
+  const engraved = flag("engraved");
+  return { title, artifact, optionDrop, titleDrop, inactiveTitleDrop, engraved, canEngrave: !!title && !titleDrop };
+}
+
+export function editEquipment(menu: Menu, rows: EquipRow[], index: number, key: string, value: unknown) {
+  if (!rows[index]) return rows;
+  const entry = rows[index].entry;
+  const { title, artifact, canEngrave, engraved } = equipmentBonuses(menu, entry);
+  if (key === "engraved" && value === true && !canEngrave) return rows;
+  if (key === "title_drop_bonus" && value === true && !title) return rows;
+  if (artifact && ["option_drop_bonus", "title_drop_bonus", "stars"].includes(key)) return rows;
+
+  // Both controls enter artifact mode without replacing the user's ordinary star count.
+  const artifactChoice = key === "stars" && value === "artifact";
+  let next = artifactChoice ? patchRow(rows, index, "artifact", true) : patchRow(rows, index, key, value);
+  if (key === "artifact" && value === false && entry.stars === "artifact") {
+    next = patchRow(next, index, "stars", null);
+  }
+  // Preserve inconsistent imports until the user edits a conflicting setting.
+  if (key === "title" && value == null && entry.title_drop_bonus === true) {
+    next = patchRow(next, index, "title_drop_bonus", false);
+  }
+  if (engraved && ((key === "title" && value == null) || artifactChoice ||
+      ((key === "artifact" || key === "title_drop_bonus") && value === true))) {
+    next = patchRow(next, index, "engraved", false);
+  }
+  return next;
+}
+
 export function optionsOf(entry: EquipEntry): Array<Record<string, unknown>> {
   return Array.isArray(entry.options) ? entry.options.filter(isPlainObject) : [];
 }

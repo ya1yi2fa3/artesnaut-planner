@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { categoriesOf, filterItems, findByRef, labelOf, optionLabel } from "../lib/menu.ts";
-import { equipmentBoard, equipmentPart, equipmentPreview, equipmentRows, equipAt, fixedRows, optionsOf, patchRow, removeRow, setOptions, withEquipment } from "../lib/slots.ts";
+import { editEquipment, equipmentBoard, equipmentBonuses, equipmentPart, equipmentPreview, equipmentRows, equipAt, fixedRows, optionsOf, removeRow, setOptions, withEquipment } from "../lib/slots.ts";
 import { setKey } from "../lib/team.ts";
-import type { EquipRow, Menu, MenuItem } from "../lib/types.ts";
+import type { EquipRow, Menu, MenuItem, MenuOption } from "../lib/types.ts";
 import { EquipmentSkills, type EquipmentSkillsProps } from "./EquipmentSkills.tsx";
 import { Check, ChoiceSelect, NumberField, TextField, rangeChoices } from "./controls.tsx";
 import { Gem, Hand, HardHat, Package, Plus, RefreshCw, Shield, Shirt, Footprints, Sword } from "lucide-react";
@@ -97,9 +97,9 @@ function ItemPicker({ items, testIdPrefix, value, part, ready, onApply }: {
   );
 }
 
-function flag(entry: Record<string, unknown>, menu: Menu, key: string): boolean {
-  const value = entry[key] ?? menu.defaults.item[key];
-  return value === true;
+function optionName(option: MenuOption) {
+  const label = optionLabel(option);
+  return label === "OP" ? option.name : label;
 }
 
 function EquipmentRow({ menu, items, rows, index, previewItem, commit, part, candidates, ready, onApply }: {
@@ -121,16 +121,15 @@ function EquipmentRow({ menu, items, rows, index, previewItem, commit, part, can
   const options = optionsOf(entry);
   const maxOptions = menu.limits.max_options;
   const levelChoices = rangeChoices(menu.limits.option_level?.min, menu.limits.option_level?.max);
-  const optionChoices = menu.options.map((option) => ({ value: option.id, label: `${optionLabel(option)}${option.computed === false ? "（計算されない）" : ""}` }));
-  const starChoices = (menu.limits.stars ?? []).map((star) => ({ value: star, label: star === "artifact" ? "神器" : `★${String(star)}` }));
-  const patch = (key: string, value: unknown) => commit((current) => patchRow(current, index, key, value));
+  const optionChoices = menu.options.map((option) => ({ value: option.id, label: `${optionName(option)}${option.computed === false ? "（計算されない）" : ""}` }));
+  const starChoices = (menu.limits.stars ?? []).map((star) => ({ value: star, label: star === "artifact" ? "神器（★3）" : `★${String(star)}` }));
+  const patch = (key: string, value: unknown) => commit((current) => editEquipment(menu, current, index, key, value));
   const currentOptions = (current: EquipRow[]) => optionsOf(current[index]?.entry ?? {});
   const patchOption = (position: number, key: string, value: unknown) =>
     commit((current) => setOptions(current, index, currentOptions(current).map((option, at) => (at === position ? setKey(option, key, value) : option))));
   const [replacing, setReplacing] = useState(false);
   const Icon = partIcons[part] ?? Package;
-  const title = findByRef(menu.titles, entry.title);
-  const artifact = flag(entry, menu, "artifact") || entry.stars === "artifact";
+  const { title, artifact, optionDrop, titleDrop, inactiveTitleDrop, engraved, canEngrave } = equipmentBonuses(menu, entry);
   return (
     <article className="gearCard" data-testid={prefix} data-slot={row.slot} data-item={verbatim(entry.item)}>
       <div className="gearOverview">
@@ -145,15 +144,16 @@ function EquipmentRow({ menu, items, rows, index, previewItem, commit, part, can
             <span className="gearSwap"><RefreshCw size={14} aria-hidden />{replacing ? "閉じる" : "交換"}</span>
           </button>
           <div className="gearAffixes">
-            {artifact && <b>神器</b>}
-            {entry.stars != null && entry.stars !== "artifact" && <b>★{verbatim(entry.stars)}</b>}
-            {entry.title != null && <b>《{title ? labelOf(title) : verbatim(entry.title)}{flag(entry, menu, "title_drop_bonus") && "＋"}》</b>}
-            {flag(entry, menu, "option_drop_bonus") && <b>★★★＋</b>}
+            {artifact ? <b>神器（★3）</b> : entry.stars != null && <b>★{verbatim(entry.stars)}</b>}
+            {entry.title != null && <b>《{title ? labelOf(title) : verbatim(entry.title)}》</b>}
+            {optionDrop && <b>OP DROPボーナス</b>}
+            {titleDrop && <b>称号 DROPボーナス</b>}
+            {engraved && <b>{canEngrave ? "刻銘" : "刻銘（無効）"}</b>}
             {options.map((option, at) => {
               const ability = findByRef(menu.options, option.name) ?? menu.options.find((entry) => entry.short_name === option.name);
               return (
                 <span key={at}>
-                  {ability ? optionLabel(ability) : verbatim(option.name)} Lv.{verbatim(option.level ?? menu.limits.option_level?.min ?? "既定")}
+                  {ability ? optionName(ability) : verbatim(option.name)} Lv.{verbatim(option.level ?? menu.limits.option_level?.min ?? "既定")}
                   {ability?.computed === false && "（計算対象外）"}
                 </span>
               );
@@ -177,16 +177,23 @@ function EquipmentRow({ menu, items, rows, index, previewItem, commit, part, can
               <span>称号</span>
               <ChoiceSelect testId={`${prefix}-title`} value={entry.title} choices={menu.titles.map((title) => ({ value: title.id, label: `${labelOf(title)}${title.rank === null || title.rank === undefined ? "" : ` R${title.rank}`}` }))} noneLabel="なし" onChange={(value) => patch("title", value)} />
             </label>
-            <label className="field compact">
-              <span>強化</span>
-              <ChoiceSelect testId={`${prefix}-stars`} value={entry.stars} choices={starChoices} noneLabel="未指定（OP 数）" onChange={(value) => patch("stars", value)} />
-            </label>
-            <div className="field compact">
-              <span>ボーナス</span>
-              <Check testId={`${prefix}-artifact`} checked={flag(entry, menu, "artifact")} label="神器" onChange={(checked) => patch("artifact", checked)} />
-              <Check testId={`${prefix}-option-drop-bonus`} checked={flag(entry, menu, "option_drop_bonus")} label="★★★＋" onChange={(checked) => patch("option_drop_bonus", checked)} />
-              <Check testId={`${prefix}-title-drop-bonus`} checked={flag(entry, menu, "title_drop_bonus")} label="《称号＋》" onChange={(checked) => patch("title_drop_bonus", checked)} />
-            </div>
+            <fieldset className="gearStars" disabled={artifact}>
+              <label className="field compact">
+                <span>強化</span>
+                <ChoiceSelect testId={`${prefix}-stars`} value={artifact ? 3 : entry.stars} choices={starChoices} noneLabel="未指定（OP 数）" onChange={(value) => patch("stars", value)} />
+              </label>
+            </fieldset>
+          </div>
+          <div className="gearBonuses">
+            <Check testId={`${prefix}-artifact`} checked={artifact} label="神器" onChange={(checked) => patch("artifact", checked)} />
+            <Check testId={`${prefix}-option-drop-bonus`} checked={optionDrop} disabled={artifact} label="OP DROPボーナス" onChange={(checked) => patch("option_drop_bonus", checked)} />
+            <Check testId={`${prefix}-title-drop-bonus`} checked={titleDrop || inactiveTitleDrop} disabled={artifact || (!title && !inactiveTitleDrop)}
+              label={inactiveTitleDrop ? "称号 DROPボーナス（無効）" : "称号 DROPボーナス"} onChange={(checked) => patch("title_drop_bonus", checked)} />
+            <Check testId={`${prefix}-engraved`} checked={engraved} disabled={!engraved && !canEngrave} label="刻銘" onChange={(checked) => patch("engraved", checked)} />
+            {artifact && <small>神器は★3固定。OPと選択中の称号にDROPボーナスを自動適用します。</small>}
+            {!title && <small>称号が未選択または不明のため、称号の効果はありません。</small>}
+            {engraved && !canEngrave && <small>この設定では刻銘は無効です。チェックを外せます。</small>}
+            {!artifact && title && <small>刻銘は称号のDROPスキルのみ解放します。称号の能力値が1.25倍になるのは「称号 DROPボーナス」が有効なときだけです。</small>}
           </div>
           <div className="optionList">
             {options.map((option, position) => (

@@ -1,5 +1,5 @@
 import { findByRef, labelOf, partName } from "../lib/menu.ts";
-import { equipmentRows } from "../lib/slots.ts";
+import { equipmentBonuses, equipmentRows } from "../lib/slots.ts";
 import { elements as powerElements } from "../lib/statSheet.ts";
 import { isPlainObject, listOf, nicknamesOf, skillsOf } from "../lib/team.ts";
 import type { Member, MenuEntity, MenuOption, SkillOnOff } from "../lib/types.ts";
@@ -21,15 +21,13 @@ function equipment(c: Catalog, member: Member, notes: string[]) {
       notes.push(slot + " の装備が見つかりません。");
       return [];
     }
-    const title = findByRef(c.menu.titles, entry.title);
+    const { title, artifact, optionDrop, titleDrop, engraved, canEngrave } = equipmentBonuses(c.menu, entry);
+    if (engraved && !canEngrave) notes.push(slot + " の刻銘は無効です。称号があり、称号 DROPボーナスのない装備で使えます。");
     if (entry.title != null && !title) notes.push(slot + " の称号が見つかりません。");
     const mods = modifiers(c, "item", item.id);
     const titleMods = modifiers(c, "title", title?.id);
-    const artifact = entry.stars === "artifact" || entry.artifact === true;
     const count = listOf(entry.options).length;
     const stars = artifact ? 3 : typeof entry.stars === "number" ? entry.stars : count;
-    const optionDrop = artifact || entry.option_drop_bonus === true;
-    const titleDrop = !!title && (artifact || entry.title_drop_bonus === true);
     const options = listOf(entry.options).filter(isPlainObject).flatMap(op => {
       const ability = findByRef(c.menu.options, op.name) ?? c.menu.options.find(x => x.short_name === op.name);
       if (!ability) {
@@ -46,6 +44,7 @@ function equipment(c: Catalog, member: Member, notes: string[]) {
       slot, item: item.name, item_id: item.id, category: item.category, equip_slot: partName(c.menu, item.part),
       title: title?.name ?? null, same_option_count: stars, option_count: count, artifact,
       option_drop_bonus: optionDrop, title_drop_bonus: titleDrop, kce,
+      ...(engraved && canEngrave ? { engraved: true } : {}),
       rarity: typeof entry.rarity === "number" ? entry.rarity : item.rank ?? 0,
       history_type: entry.history_type ?? 0,
     };
@@ -97,7 +96,9 @@ export function resolveMember(c: Catalog, member: Member, index: number) {
   for (const g of gear) {
     for (const id of g.mods.skills) add(id, "item:" + g.label);
     for (const id of g.titleMods.skills) add(id, "title:" + g.label);
-    if (g.info.title_drop_bonus) for (const id of g.titleMods.dropSkills ?? []) add(id, "title:" + g.label);
+    if (g.info.title_drop_bonus || g.info.engraved) {
+      for (const id of g.titleMods.dropSkills ?? []) add(id, "title:" + g.label);
+    }
   }
   for (const set of sets) for (const id of set.mods.skills) add(id, "resonance:" + (set.name ?? "共鳴"));
   for (const ref of listOf(member.extra_skills)) add(ref, "extra");

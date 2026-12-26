@@ -36,7 +36,7 @@ const stars = range(0, 3);
 const nickname = fields({ prefix: ref, suffix: ref });
 const gear = fields({
   slot: ref, title: ref, rarity: integer, stars: value => stars(value) || value === "artifact",
-  history_type: integer, history_monster: integer, artifact: flag, title_drop_bonus: flag, option_drop_bonus: flag,
+  history_type: integer, history_monster: integer, artifact: flag, engraved: flag, title_drop_bonus: flag, option_drop_bonus: flag,
   options: list(fields({ level: range(1, 10) }, { name: requiredRef }))
 }, { item: requiredRef });
 const memberFields = fields({

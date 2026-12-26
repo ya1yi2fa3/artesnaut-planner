@@ -20,6 +20,12 @@ This unofficial tool has a Japanese interface. All calculations run in your brow
 
 In this example, switching to **デュエルソード** increases expected damage by about 21%. Open **能力値** (Stats) to see where the numbers come from, or toggle a skill in **スキル** (Skills) and compare again.
 
+## Title skills
+
+In **装備**, choose a title and check **刻銘** (Engraving) to unlock its DROP skills at any star level. The ×1.25 title stat multiplier applies only with **称号 DROPボーナス**. **OP DROPボーナス** works independently. **神器** fixes the item at ★3 and applies both bonuses when a title is present.
+
+If you imported a build before engraving was supported, import it again to associate the skills with their equipment. Existing extra skills stay in saved builds.
+
 ## Supported version
 
 5.7

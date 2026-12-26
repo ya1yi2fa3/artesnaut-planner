@@ -184,7 +184,10 @@
 .gearEdit[open] { flex-basis: 100%; }
 .gearEdit summary { line-height: 32px; }
 .gearEdit .gridFields.three { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 13px; }
-.gearEdit .gridFields.three > div.field { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.gearStars { margin: 0; padding: 0; border: 0; min-width: 0; }
+.gearBonuses { display: flex; gap: 5px 14px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 13px; }
+.gearBonuses .checkField:has(:disabled) { color: #596b72; cursor: default; }
+.gearBonuses small { flex-basis: 100%; color: #596b72; font-size: 12px; }
 .gearAdvanced { margin: 8px 0; }
 .gearAdvanced summary { color: #596b72; }
 .gearEdit .optionList { margin-top: 9px; }
